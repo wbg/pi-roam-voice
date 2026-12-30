@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "rwbg.voice",
+	"version": "0.1.0",
+	"title": "Voice",
+	"description": "Steers Pi Roam and dictates messages by voice, and talks back. Speech is recognised and made on the machine Pi runs on; no recording leaves it."
+}

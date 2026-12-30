@@ -1,0 +1,537 @@
+/* Always on: lit, on a bright line, for as long as the microphone is open. */
+.always[aria-pressed="true"] {
+	color: var(--semantic-color-background-fill-primary);
+	box-shadow: inset 0 -2px var(--semantic-color-background-fill-primary);
+}
+
+/* The link: a plate cut at two corners, as the page's other panels, lit from above. Its line is dim; bright it asks for a
+ * confirm. It moves once, as it comes. */
+.panel {
+	--c: var(--semantic-color-background-fill-primary);
+	--dim: color-mix(in srgb, var(--c) 42%, var(--semantic-color-background-canvas));
+
+	position: fixed;
+	z-index: var(--semantic-number-layer-popover, 40);
+	inset-block-start: 52px;
+	inset-inline: 0;
+	display: grid;
+	gap: 10px;
+	box-sizing: border-box;
+	/* One width whatever it says, so it never jumps while one speaks. */
+	inline-size: min(29rem, calc(100vw - 24px));
+	max-block-size: calc(100dvh - 72px);
+	margin-inline: auto;
+	padding: 16px 18px 18px;
+	overflow: hidden auto;
+	border: 2px solid var(--dim);
+	background:
+		linear-gradient(180deg, color-mix(in srgb, var(--c) 15%, transparent), transparent 110px),
+		var(--semantic-color-background-canvas);
+	box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	transition: border-color 0.25s;
+	animation: link 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+
+	/* Where corners can be cut; elsewhere they stay square. */
+	/* biome-ignore lint/correctness/noUnknownProperty: Chrome has it since 139 */
+	@supports (corner-shape: bevel) {
+		border-radius: 18px 0;
+		/* biome-ignore lint/correctness/noUnknownProperty: see above */
+		corner-shape: bevel;
+	}
+}
+
+.panel[data-asks] {
+	border-color: var(--c);
+}
+
+/* Picture at the left; what it is at, and the signal, beside it. */
+.link {
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr);
+	grid-template-rows: auto 1fr;
+	gap: 6px 14px;
+}
+
+.portrait {
+	position: relative;
+	grid-row: 1 / 3;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	background: color-mix(in srgb, var(--c) 8%, var(--semantic-color-background-canvas));
+	color: var(--c);
+
+	/* biome-ignore lint/correctness/noUnknownProperty: Chrome has it since 139 */
+	@supports (corner-shape: bevel) {
+		border-radius: 12px 0;
+		/* biome-ignore lint/correctness/noUnknownProperty: see above */
+		corner-shape: bevel;
+	}
+}
+
+.facets,
+.light {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.light {
+	opacity: 0;
+	transition: opacity 0.09s linear;
+}
+
+.portrait > :last-child {
+	position: relative;
+}
+
+/* Who said it, then what: as the lines of a talk over the link. */
+.said {
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr);
+	gap: 14px;
+	align-items: baseline;
+}
+
+.who {
+	color: var(--semantic-color-text-secondary);
+	font: 600 0.8125rem / 1.5 var(--semantic-font-family-code, monospace);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.who[data-pi] {
+	color: var(--c);
+}
+
+/* A sentence as it is spoken: light runs through its words. */
+.spoken {
+	background:
+		linear-gradient(currentColor, currentColor) 0 0 / 100% 100% no-repeat,
+		linear-gradient(
+			color-mix(in srgb, currentColor 55%, transparent),
+			color-mix(in srgb, currentColor 55%, transparent)
+		);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+
+.ahead {
+	opacity: 0.55;
+}
+
+/* It opens from a line, as an aperture does, and closes into one. */
+@keyframes link {
+	from {
+		clip-path: inset(0 50%);
+		opacity: 0;
+	}
+
+	35% {
+		clip-path: inset(0 0 calc(100% - 3px));
+		opacity: 1;
+	}
+
+	to {
+		clip-path: inset(0);
+	}
+}
+
+.panel[data-leaving] {
+	animation: unlink 0.2s cubic-bezier(0.6, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes unlink {
+	from {
+		clip-path: inset(0);
+	}
+
+	60% {
+		clip-path: inset(0 0 calc(100% - 3px));
+		opacity: 1;
+	}
+
+	to {
+		clip-path: inset(0 50% calc(100% - 3px));
+		opacity: 0;
+	}
+}
+
+.line {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 24px;
+}
+
+.phase {
+	color: var(--semantic-color-text-primary);
+	font-size: 1.125rem;
+	line-height: 1.35;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.clock {
+	color: var(--semantic-color-text-secondary);
+	font: 1rem / 1.35 var(--semantic-font-family-code, monospace);
+}
+
+/* The band the voice runs through: twelve cells up and twelve down from its middle. What was said stays in it while it
+ * is worked on, a line sweeping over it. */
+.signal {
+	position: relative;
+	overflow: hidden;
+	block-size: 72px;
+	background: color-mix(in srgb, var(--c) 7%, var(--semantic-color-background-canvas));
+	color: var(--c);
+}
+
+.signal > canvas {
+	display: block;
+	inline-size: calc(100% + 4px);
+	block-size: 100%;
+	transition: opacity 0.3s;
+}
+
+.signal[data-busy] > canvas {
+	opacity: 0.6;
+}
+
+.signal[data-busy]::after {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	inline-size: 100%;
+	background: linear-gradient(90deg, transparent 72%, color-mix(in srgb, var(--c) 38%, transparent) 99%, var(--c) 0);
+	animation: sweep 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes sweep {
+	from {
+		transform: translateX(-100%);
+	}
+
+	to {
+		transform: translateX(28%);
+	}
+}
+
+.hint {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.told {
+	display: grid;
+	gap: 2px;
+}
+
+.told:empty {
+	display: none;
+}
+
+.heard {
+	color: var(--semantic-color-text-secondary);
+	overflow-wrap: anywhere;
+}
+
+.told [data-good="true"] {
+	font-weight: 600;
+}
+
+.told [data-good="false"] {
+	color: var(--semantic-color-text-negative);
+}
+
+.answers {
+	display: flex;
+	align-items: center;
+	justify-content: end;
+	gap: 8px;
+}
+
+.decoding {
+	display: grid;
+}
+
+.decoding > span {
+	grid-area: 1 / 1;
+}
+
+.whole {
+	opacity: 0;
+}
+
+.noise {
+	color: var(--c);
+}
+
+/* What voice is about to touch. */
+.reticle {
+	--c: var(--semantic-color-background-fill-primary);
+	--h: 12px 3px no-repeat;
+	--v: 3px 12px no-repeat;
+
+	position: fixed;
+	z-index: 90;
+	box-sizing: border-box;
+	background:
+		linear-gradient(var(--c), var(--c)) 0 0 / var(--h),
+		linear-gradient(var(--c), var(--c)) 0 0 / var(--v),
+		linear-gradient(var(--c), var(--c)) 100% 0 / var(--h),
+		linear-gradient(var(--c), var(--c)) 100% 0 / var(--v),
+		linear-gradient(var(--c), var(--c)) 0 100% / var(--h),
+		linear-gradient(var(--c), var(--c)) 0 100% / var(--v),
+		linear-gradient(var(--c), var(--c)) 100% 100% / var(--h),
+		linear-gradient(var(--c), var(--c)) 100% 100% / var(--v);
+	color: var(--c);
+	pointer-events: none;
+}
+
+/* While voice is on the whole window is its sight: its corners close in and light up. */
+.sight {
+	--c: var(--semantic-color-background-fill-primary);
+	--h: 40px 3px no-repeat;
+	--v: 3px 40px no-repeat;
+
+	position: fixed;
+	z-index: 39;
+	inset: 1px;
+	background:
+		linear-gradient(var(--c), var(--c)) 0 0 / var(--h),
+		linear-gradient(var(--c), var(--c)) 0 0 / var(--v),
+		linear-gradient(var(--c), var(--c)) 100% 0 / var(--h),
+		linear-gradient(var(--c), var(--c)) 100% 0 / var(--v),
+		linear-gradient(var(--c), var(--c)) 0 100% / var(--h),
+		linear-gradient(var(--c), var(--c)) 0 100% / var(--v),
+		linear-gradient(var(--c), var(--c)) 100% 100% / var(--h),
+		linear-gradient(var(--c), var(--c)) 100% 100% / var(--v);
+	opacity: 0;
+	transform: scale(1.03);
+	transition:
+		opacity 0.25s,
+		transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+	pointer-events: none;
+}
+
+.sight[data-on] {
+	opacity: 1;
+	transform: none;
+
+	@starting-style {
+		opacity: 0;
+		transform: scale(1.03);
+	}
+}
+
+.setup,
+.request,
+.help {
+	display: grid;
+	justify-items: start;
+	gap: 8px;
+}
+
+.request {
+	justify-items: stretch;
+}
+
+.setup {
+	justify-items: stretch;
+	padding-inline-end: 2px;
+}
+
+.setup p {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	overflow-wrap: anywhere;
+}
+
+.setup [data-trouble] {
+	color: var(--semantic-color-text-negative);
+}
+
+.setup a {
+	color: var(--c);
+}
+
+/* The steps on one line, a mark for each: filled it is done, bright it is its turn. */
+.steps {
+	display: grid;
+	gap: 14px;
+	margin: 4px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.steps > li {
+	position: relative;
+	padding-inline-start: 26px;
+}
+
+.steps > li::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 5px;
+	inset-inline-start: 2px;
+	box-sizing: border-box;
+	inline-size: 12px;
+	block-size: 12px;
+	border: 2px solid var(--dim);
+}
+
+.steps > [data-state="now"]::before {
+	border-color: var(--c);
+}
+
+.steps > [data-state="done"]::before {
+	border-color: var(--c);
+	background: var(--c);
+}
+
+.steps > li:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	inset-block: 21px -15px;
+	inset-inline-start: 7px;
+	inline-size: 2px;
+	background: var(--dim);
+}
+
+.stepTitle {
+	font-weight: 600;
+}
+
+.steps > [data-state="later"] .stepTitle {
+	color: var(--semantic-color-text-secondary);
+	font-weight: 400;
+}
+
+.ticked {
+	color: var(--c);
+	font-weight: 400;
+}
+
+.stepBody {
+	display: grid;
+	justify-items: start;
+	gap: 8px;
+	margin-block-start: 6px;
+}
+
+.command {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	box-sizing: border-box;
+	inline-size: 100%;
+	padding: 6px 6px 6px 10px;
+	background: var(--semantic-color-background-fill-secondary);
+}
+
+.command code {
+	font: 0.8125rem / 1.5 var(--semantic-font-family-code, monospace);
+	overflow-wrap: anywhere;
+	-webkit-user-select: all;
+	user-select: all;
+}
+
+.bar {
+	inline-size: 100%;
+	block-size: 8px;
+	background: color-mix(in srgb, var(--c) 18%, transparent);
+}
+
+.bar > span {
+	display: block;
+	block-size: 100%;
+	background: var(--c);
+	transition: inline-size 0.9s linear;
+}
+
+.help ul {
+	display: grid;
+	grid-template-columns: repeat(2, auto);
+	gap: 4px 28px;
+	margin: 0;
+	padding: 0;
+	font: 0.8125rem / 1.5 var(--semantic-font-family-code, monospace);
+	list-style: none;
+}
+
+.help span {
+	color: var(--semantic-color-text-secondary);
+}
+
+.results {
+	display: grid;
+	gap: 6px;
+}
+
+.results ol {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding-inline-start: 1.4em;
+}
+
+.results a {
+	color: var(--c);
+	overflow-wrap: anywhere;
+}
+
+.results li > span {
+	display: block;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* In the corner; the first line leaves it its room. */
+.close {
+	position: absolute;
+	inset-block-start: 13px;
+	inset-inline-end: 12px;
+}
+
+.talk {
+	position: absolute;
+	inset-block-start: 13px;
+	inset-inline-end: 42px;
+}
+
+.line,
+.setup > :first-child,
+.panel > .told:first-child {
+	padding-inline-end: 62px;
+}
+
+@media (forced-colors: active) {
+	.spoken {
+		-webkit-text-fill-color: currentColor;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.light {
+		transition: none;
+	}
+
+	.panel,
+	.panel[data-leaving],
+	.signal[data-busy]::after {
+		animation: none;
+	}
+
+	.sight {
+		transition: none;
+	}
+}
