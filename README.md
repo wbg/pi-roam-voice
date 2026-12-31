@@ -1,4 +1,8 @@
 # Voice for Pi Roam
+> [!NOTE]
+> **Archived.** Turns out I should’ve checked whether the Godfather himself, Mario Zechner, had already built this before I spent all those tokens. 😉
+>
+> Use [Mario’s pi-roam-voice](https://github.com/badlogic/pi-roam-voice) instead. The notes below are here for posterity.
 
 > [!WARNING]
 > **This is pure slop.** An AI agent wrote all of it, code, tests and this text, in one long vibe-coding session. One person uses it, on one laptop. Nobody has reviewed it line by line. It listens to your microphone, presses buttons on your page and sends messages to your coding agents. It has tests and asks before the dangerous things, but don't trust it with anything you'd miss, and expect it to break when Pi Roam changes. No support, no promises.
